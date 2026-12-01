@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SMS Sender · Ghana</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #141a22;
+    --panel-2: #1b232e;
+    --line: #26313f;
+    --text: #e8eef5;
+    --muted: #8b9bb0;
+    --accent: #2f81f7;
+    --accent-2: #1f6feb;
+    --ok: #2ea043;
+    --err: #f85149;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1200px 600px at 20% -10%, #16202c 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 64px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 28px; }
+  .logo {
+    width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 14px;
+    background: linear-gradient(135deg, var(--accent), #58a6ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 8px 30px rgba(47,129,247,.35);
+  }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+  .field { margin-bottom: 18px; }
+  input, textarea {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,129,247,.18); }
+  textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+  .row { display: flex; gap: 12px; }
+  .row > .field { flex: 1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .counter { text-align: right; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .counter.warn { color: #d29922; }
+  button {
+    width: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    color: #fff; border: 0; border-radius: 10px;
+    padding: 13px 16px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: transform .05s, filter .15s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.06); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .result {
+    margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+    font-size: 14px; display: none; border: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+  .result.show { display: block; }
+  .result.ok { border-color: rgba(46,160,67,.5); }
+  .result.err { border-color: rgba(248,81,73,.5); }
+  .result .title { font-weight: 700; margin-bottom: 4px; }
+  .result.ok .title { color: var(--ok); }
+  .result.err .title { color: var(--err); }
+  .result pre {
+    margin: 10px 0 0; padding: 10px; background: #0d1117; border-radius: 8px;
+    font-size: 12px; overflow-x: auto; color: var(--muted); max-height: 220px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); margin-bottom: 16px;
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .badge.ok .dot { background: var(--ok); }
+  .badge.err .dot { background: var(--err); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; line-height: 1.6; }
+  footer code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">✈</div>
+      <h1>SMS Sender</h1>
+      <p class="sub">Send texts to any MTN, Telecel or AirtelTigo number in Ghana via Sailup.</p>
+    </header>
+
+    <div class="card">
+      <div style="text-align:center">
+        <span class="badge" id="badge"><span class="dot"></span><span id="badgeText">Checking configuration…</span></span>
+      </div>
+
+      <form id="form">
+        <div class="field">
+          <label for="to">Recipient number</label>
+          <input id="to" name="to" type="tel" placeholder="020 123 4567 or +233 20 123 4567" autocomplete="off" />
+          <div class="hint">Ghana numbers only. Local (0…) and international (+233…) formats both work.</div>
+        </div>
+
+        <div class="field">
+          <label for="from">Sender ID</label>
+          <input id="from" name="from" type="text" maxlength="11" placeholder="e.g. MYBRAND" autocomplete="off" />
+          <div class="hint">Must be a sender ID registered and approved in your Sailup dashboard (3–11 characters).</div>
+        </div>
+
+        <div class="field">
+          <label for="body">Message</label>
+          <textarea id="body" name="body" placeholder="Type your message…"></textarea>
+          <div class="counter" id="counter">0 / 160 · 1 segment</div>
+        </div>
+
+        <button type="submit" id="submit">Send SMS</button>
+      </form>
+
+      <div class="result" id="result">
+        <div class="title" id="resultTitle"></div>
+        <div id="resultDetail"></div>
+        <pre id="resultRaw"></pre>
+      </div>
+    </div>
+
+    <footer>
+      Powered by <strong>Sailup</strong> · ₵0.02 per segment<br />
+      Your API key is stored as <code>SAILUP_API_KEY</code> in Vercel environment variables and never reaches the browser.
+    </footer>
+  </div>
+
+<script>
+  const form = document.getElementById('form');
+  const to = document.getElementById('to');
+  const from = document.getElementById('from');
+  const body = document.getElementById('body');
+  const counter = document.getElementById('counter');
+  const submit = document.getElementById('submit');
+  const result = document.getElementById('result');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultDetail = document.getElementById('resultDetail');
+  const resultRaw = document.getElementById('resultRaw');
+  const badge = document.getElementById('badge');
+  const badgeText = document.getElementById('badgeText');
+
+  // Restore last-used sender ID.
+  try { from.value = localStorage.getItem('sms.senderId') || ''; } catch (e) {}
+
+  // GSM-7 vs Unicode segmentation, matching how carriers bill.
+  const GSM = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞ\x1BÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+  const gsmSet = new Set(Array.from(GSM));
+  function segments(text) {
+    const isUnicode = Array.from(text).some(ch => !gsmSet.has(ch));
+    const limit = isUnicode ? 70 : 160;
+    const perSms = isUnicode ? 67 : 153;
+    if (text.length <= limit) return 1;
+    return Math.ceil(Array.from(text).length / perSms);
+  }
+  function updateCounter() {
+    const n = Array.from(body.value).length;
+    const s = segments(body.value);
+    counter.textContent = n + ' / 160 · ' + s + ' segment' + (s > 1 ? 's' : '') + (s > 1 ? ' · ₵' + (0.02 * s).toFixed(2) : '');
+    counter.classList.toggle('warn', n > 160);
+  }
+  body.addEventListener('input', updateCounter);
+  updateCounter();
+
+  function showResult(kind, title, detail, raw) {
+    result.className = 'result show ' + kind;
+    resultTitle.textContent = title;
+    resultDetail.textContent = detail || '';
+    resultRaw.textContent = raw ? JSON.stringify(raw, null, 2) : '';
+    resultRaw.style.display = raw ? 'block' : 'none';
+  }
+
+  async function checkHealth() {
+    try {
+      const r = await fetch('/api/send', { method: 'GET' });
+      const d = await r.json();
+      if (d.configured) {
+        badge.className = 'badge ok';
+        badgeText.textContent = 'Sailup connected';
+        if (d.senderId && !from.value) from.value = d.senderId;
+      } else {
+        badge.className = 'badge err';
+        badgeText.textContent = 'API key not set on server';
+      }
+    } catch (e) {
+      badge.className = 'badge err';
+      badgeText.textContent = 'Cannot reach server';
+    }
+  }
+  checkHealth();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    result.className = 'result';
+    try {
+      const r = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: to.value.trim(), from: from.value.trim(), body: body.value })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) {
+        showResult('err', 'Failed to send', d.error || ('HTTP ' + r.status), d.detail || d);
+      } else {
+        const msg = (d.result && d.result.messages && d.result.messages[0]) || {};
+        try { localStorage.setItem('sms.senderId', from.value.trim()); } catch (e) {}
+        showResult('ok', 'Accepted by Sailup', 'Status: ' + (msg.delivery_status || msg.status || 'queued') + ' · Quantity: ' + (msg.quantity || (d.result && d.result.total_quantity) || 1), d.result);
+      }
+    } catch (err) {
+      showResult('err', 'Network error', String(err && err.message ? err.message : err), null);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Send SMS';
+    }
+  });
+</script>
+</body>
+</html>
